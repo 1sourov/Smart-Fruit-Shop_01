@@ -1,0 +1,513 @@
+{
+  "entities": {
+    "AdminMeta": {
+      "title": "AdminMeta",
+      "description": "Bootstrap status indicating whether the first admin account has been configured.",
+      "type": "object",
+      "properties": {
+        "bootstrapped": { "type": "boolean" },
+        "adminAuthUid": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["bootstrapped", "adminAuthUid", "createdAt"]
+    },
+    "SubscriptionSettings": {
+      "title": "SubscriptionSettings",
+      "description": "Global subscription fee, duration, and admin contact phone number.",
+      "type": "object",
+      "properties": {
+        "subscriptionFeeBdt": { "type": "number" },
+        "contactPhone": { "type": "string" },
+        "durationDays": { "type": "integer" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["subscriptionFeeBdt", "contactPhone", "durationDays", "updatedAt"]
+    },
+    "Admin": {
+      "title": "Admin",
+      "description": "Platform administrator credentials and profile.",
+      "type": "object",
+      "properties": {
+        "authUid": { "type": "string" },
+        "email": { "type": "string" },
+        "name": { "type": "string" },
+        "passwordHash": { "type": "string" },
+        "passwordSalt": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["authUid", "email", "name", "passwordHash", "passwordSalt", "createdAt", "updatedAt"]
+    },
+    "PhoneRegistry": {
+      "title": "PhoneRegistry",
+      "description": "Prevents duplicate shop phone registrations.",
+      "type": "object",
+      "properties": {
+        "phone": { "type": "string" },
+        "shopId": { "type": "string" },
+        "ownerAuthUid": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["phone", "shopId", "ownerAuthUid", "createdAt"]
+    },
+    "Shop": {
+      "title": "Shop",
+      "description": "Fruit shop tenant profile and subscription state.",
+      "type": "object",
+      "properties": {
+        "ownerAuthUid": { "type": "string" },
+        "shopName": { "type": "string" },
+        "ownerName": { "type": "string" },
+        "phone": { "type": "string" },
+        "address": { "type": "string" },
+        "businessInfo": { "type": "string" },
+        "subscriptionStatus": { "type": "string", "enum": ["PENDING", "ACTIVE", "REJECTED", "EXPIRED", "SUSPENDED"] },
+        "subscriptionStartDate": { "type": "integer" },
+        "subscriptionExpiryDate": { "type": "integer" },
+        "subscriptionFeeBdt": { "type": "number" },
+        "registrationDate": { "type": "integer" },
+        "adminNotes": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerAuthUid", "shopName", "ownerName", "phone", "subscriptionStatus", "subscriptionFeeBdt", "registrationDate", "createdAt", "updatedAt"]
+    },
+    "ShopUser": {
+      "title": "ShopUser",
+      "description": "Authenticated shop owner credentials linked to a shop.",
+      "type": "object",
+      "properties": {
+        "ownerAuthUid": { "type": "string" },
+        "shopId": { "type": "string" },
+        "ownerName": { "type": "string" },
+        "phone": { "type": "string" },
+        "role": { "type": "string", "enum": ["OWNER", "PARTNER"] },
+        "passwordHash": { "type": "string" },
+        "passwordSalt": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerAuthUid", "shopId", "ownerName", "phone", "role", "passwordHash", "passwordSalt", "createdAt", "updatedAt"]
+    },
+    "Subscription": {
+      "title": "Subscription",
+      "description": "Approved shop subscription record.",
+      "type": "object",
+      "properties": {
+        "shopId": { "type": "string" },
+        "ownerAuthUid": { "type": "string" },
+        "shopName": { "type": "string" },
+        "planName": { "type": "string" },
+        "feeBdt": { "type": "number" },
+        "status": { "type": "string", "enum": ["ACTIVE", "EXPIRED", "SUSPENDED"] },
+        "startDateMs": { "type": "integer" },
+        "expiryDateMs": { "type": "integer" },
+        "approvedByAdminUid": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["shopId", "ownerAuthUid", "shopName", "planName", "feeBdt", "status", "startDateMs", "expiryDateMs", "approvedByAdminUid", "createdAt", "updatedAt"]
+    },
+    "SubscriptionRequest": {
+      "title": "SubscriptionRequest",
+      "description": "Pending or processed subscription approval request.",
+      "type": "object",
+      "properties": {
+        "shopId": { "type": "string" },
+        "ownerAuthUid": { "type": "string" },
+        "shopName": { "type": "string" },
+        "ownerName": { "type": "string" },
+        "phone": { "type": "string" },
+        "feeBdt": { "type": "number" },
+        "contactPhone": { "type": "string" },
+        "status": { "type": "string", "enum": ["PENDING", "APPROVED", "REJECTED"] },
+        "adminNotes": { "type": "string" },
+        "reviewedByAdminUid": { "type": "string" },
+        "reviewedAtMs": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["shopId", "ownerAuthUid", "shopName", "ownerName", "phone", "feeBdt", "contactPhone", "status", "createdAt", "updatedAt"]
+    },
+    "Fruit": {
+      "title": "Fruit",
+      "description": "Bilingual fruit catalog entry (English + Bengali).",
+      "type": "object",
+      "properties": {
+        "ownerAuthUid": { "type": "string" },
+        "shopId": { "type": "string" },
+        "nameEn": { "type": "string" },
+        "nameBn": { "type": "string" },
+        "category": { "type": "string" },
+        "emoji": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerAuthUid", "shopId", "nameEn", "nameBn", "category", "emoji", "createdAt"]
+    },
+    "Product": {
+      "title": "Product",
+      "description": "Fruit inventory item for a specific shop.",
+      "type": "object",
+      "properties": {
+        "ownerAuthUid": { "type": "string" },
+        "shopId": { "type": "string" },
+        "fruitId": { "type": "string" },
+        "nameEn": { "type": "string" },
+        "nameBn": { "type": "string" },
+        "category": { "type": "string" },
+        "emoji": { "type": "string" },
+        "availableKg": { "type": "number" },
+        "lowStockThresholdKg": { "type": "number" },
+        "purchasePricePerKg": { "type": "number" },
+        "sellingPricePerKg": { "type": "number" },
+        "purchaseDateMs": { "type": "integer" },
+        "supplierName": { "type": "string" },
+        "imageLocalPath": { "type": "string" },
+        "invoiceLocalPath": { "type": "string" },
+        "documentLocalPath": { "type": "string" },
+        "notes": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerAuthUid", "shopId", "fruitId", "nameEn", "nameBn", "category", "emoji", "availableKg", "lowStockThresholdKg", "purchasePricePerKg", "sellingPricePerKg", "purchaseDateMs", "createdAt", "updatedAt"]
+    },
+    "StockMovement": {
+      "title": "StockMovement",
+      "description": "Audit trail of stock changes.",
+      "type": "object",
+      "properties": {
+        "ownerAuthUid": { "type": "string" },
+        "shopId": { "type": "string" },
+        "productId": { "type": "string" },
+        "fruitName": { "type": "string" },
+        "movementType": { "type": "string", "enum": ["PURCHASE", "SALE", "RETURN", "ADJUSTMENT", "WASTAGE"] },
+        "quantityDeltaKg": { "type": "number" },
+        "previousKg": { "type": "number" },
+        "newKg": { "type": "number" },
+        "referenceId": { "type": "string" },
+        "note": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerAuthUid", "shopId", "productId", "fruitName", "movementType", "quantityDeltaKg", "previousKg", "newKg", "createdAt"]
+    },
+    "Purchase": {
+      "title": "Purchase",
+      "description": "Fruit stock purchase record.",
+      "type": "object",
+      "properties": {
+        "ownerAuthUid": { "type": "string" },
+        "shopId": { "type": "string" },
+        "productId": { "type": "string" },
+        "fruitName": { "type": "string" },
+        "quantityKg": { "type": "number" },
+        "purchasePricePerKg": { "type": "number" },
+        "totalCost": { "type": "number" },
+        "supplierName": { "type": "string" },
+        "purchaseDateMs": { "type": "integer" },
+        "invoiceLocalPath": { "type": "string" },
+        "documentLocalPath": { "type": "string" },
+        "notes": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerAuthUid", "shopId", "productId", "fruitName", "quantityKg", "purchasePricePerKg", "totalCost", "purchaseDateMs", "createdAt"]
+    },
+    "Sale": {
+      "title": "Sale",
+      "description": "POS sale transaction.",
+      "type": "object",
+      "properties": {
+        "ownerAuthUid": { "type": "string" },
+        "shopId": { "type": "string" },
+        "invoiceNumber": { "type": "string" },
+        "customerId": { "type": "string" },
+        "customerName": { "type": "string" },
+        "customerPhone": { "type": "string" },
+        "subtotal": { "type": "number" },
+        "discount": { "type": "number" },
+        "grandTotal": { "type": "number" },
+        "paidAmount": { "type": "number" },
+        "dueAmount": { "type": "number" },
+        "paymentStatus": { "type": "string", "enum": ["FULL", "PARTIAL", "DUE"] },
+        "itemCount": { "type": "integer" },
+        "saleDateMs": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerAuthUid", "shopId", "invoiceNumber", "subtotal", "discount", "grandTotal", "paidAmount", "dueAmount", "paymentStatus", "itemCount", "saleDateMs", "createdAt"]
+    },
+    "SaleItem": {
+      "title": "SaleItem",
+      "description": "Line item belonging to a sale.",
+      "type": "object",
+      "properties": {
+        "ownerAuthUid": { "type": "string" },
+        "shopId": { "type": "string" },
+        "saleId": { "type": "string" },
+        "productId": { "type": "string" },
+        "fruitNameEn": { "type": "string" },
+        "fruitNameBn": { "type": "string" },
+        "quantityKg": { "type": "number" },
+        "unitPricePerKg": { "type": "number" },
+        "purchasePricePerKg": { "type": "number" },
+        "lineTotal": { "type": "number" },
+        "saleDateMs": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerAuthUid", "shopId", "saleId", "productId", "fruitNameEn", "fruitNameBn", "quantityKg", "unitPricePerKg", "purchasePricePerKg", "lineTotal", "saleDateMs", "createdAt"]
+    },
+    "Customer": {
+      "title": "Customer",
+      "description": "Customer profile and due ledger summary.",
+      "type": "object",
+      "properties": {
+        "ownerAuthUid": { "type": "string" },
+        "shopId": { "type": "string" },
+        "name": { "type": "string" },
+        "phone": { "type": "string" },
+        "totalPurchases": { "type": "number" },
+        "totalPaid": { "type": "number" },
+        "remainingDue": { "type": "number" },
+        "lastPurchaseDateMs": { "type": "integer" },
+        "notes": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerAuthUid", "shopId", "name", "phone", "totalPurchases", "totalPaid", "remainingDue", "createdAt", "updatedAt"]
+    },
+    "CustomerPayment": {
+      "title": "CustomerPayment",
+      "description": "Customer due payment receipt.",
+      "type": "object",
+      "properties": {
+        "ownerAuthUid": { "type": "string" },
+        "shopId": { "type": "string" },
+        "customerId": { "type": "string" },
+        "customerName": { "type": "string" },
+        "saleId": { "type": "string" },
+        "amount": { "type": "number" },
+        "note": { "type": "string" },
+        "paymentDateMs": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerAuthUid", "shopId", "customerId", "customerName", "amount", "paymentDateMs", "createdAt"]
+    },
+    "Expense": {
+      "title": "Expense",
+      "description": "Daily shop expense record.",
+      "type": "object",
+      "properties": {
+        "ownerAuthUid": { "type": "string" },
+        "shopId": { "type": "string" },
+        "title": { "type": "string" },
+        "amount": { "type": "number" },
+        "categoryId": { "type": "string" },
+        "categoryName": { "type": "string" },
+        "expenseDateMs": { "type": "integer" },
+        "description": { "type": "string" },
+        "receiptLocalPath": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerAuthUid", "shopId", "title", "amount", "categoryId", "categoryName", "expenseDateMs", "createdAt"]
+    },
+    "ExpenseCategory": {
+      "title": "ExpenseCategory",
+      "description": "Default or custom expense category.",
+      "type": "object",
+      "properties": {
+        "ownerAuthUid": { "type": "string" },
+        "shopId": { "type": "string" },
+        "name": { "type": "string" },
+        "defaultFlag": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerAuthUid", "shopId", "name", "defaultFlag", "createdAt"]
+    },
+    "Invoice": {
+      "title": "Invoice",
+      "description": "Generated invoice ledger record.",
+      "type": "object",
+      "properties": {
+        "ownerAuthUid": { "type": "string" },
+        "shopId": { "type": "string" },
+        "saleId": { "type": "string" },
+        "invoiceNumber": { "type": "string" },
+        "shopName": { "type": "string" },
+        "shopPhone": { "type": "string" },
+        "shopAddress": { "type": "string" },
+        "customerName": { "type": "string" },
+        "customerPhone": { "type": "string" },
+        "subtotal": { "type": "number" },
+        "discount": { "type": "number" },
+        "paidAmount": { "type": "number" },
+        "dueAmount": { "type": "number" },
+        "grandTotal": { "type": "number" },
+        "issuedAtMs": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerAuthUid", "shopId", "saleId", "invoiceNumber", "shopName", "shopPhone", "subtotal", "discount", "paidAmount", "dueAmount", "grandTotal", "issuedAtMs", "createdAt"]
+    },
+    "ShopSettings": {
+      "title": "ShopSettings",
+      "description": "Shop branding and invoice profile settings.",
+      "type": "object",
+      "properties": {
+        "ownerAuthUid": { "type": "string" },
+        "shopId": { "type": "string" },
+        "shopName": { "type": "string" },
+        "ownerName": { "type": "string" },
+        "phone": { "type": "string" },
+        "address": { "type": "string" },
+        "businessInfo": { "type": "string" },
+        "logoLocalPath": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerAuthUid", "shopId", "shopName", "ownerName", "phone", "createdAt", "updatedAt"]
+    },
+    "AuditLog": {
+      "title": "AuditLog",
+      "description": "Security and operational audit log entry.",
+      "type": "object",
+      "properties": {
+        "ownerAuthUid": { "type": "string" },
+        "actorRole": { "type": "string", "enum": ["OWNER", "ADMIN"] },
+        "shopId": { "type": "string" },
+        "action": { "type": "string" },
+        "details": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerAuthUid", "actorRole", "shopId", "action", "details", "createdAt"]
+    },
+    "ShopPartner": {
+      "title": "ShopPartner",
+      "description": "Shop partner credentials and profile added by the shop owner.",
+      "type": "object",
+      "properties": {
+        "ownerAuthUid": { "type": "string" },
+        "shopId": { "type": "string" },
+        "name": { "type": "string" },
+        "phone": { "type": "string" },
+        "userId": { "type": "string" },
+        "passwordHash": { "type": "string" },
+        "passwordSalt": { "type": "string" },
+        "activeFlag": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerAuthUid", "shopId", "name", "phone", "userId", "passwordHash", "passwordSalt", "activeFlag", "createdAt", "updatedAt"]
+    },
+    "ChatMessage": {
+      "title": "ChatMessage",
+      "description": "Group chat message among shop owner and partners supporting text, photos, and audio.",
+      "type": "object",
+      "properties": {
+        "ownerAuthUid": { "type": "string" },
+        "shopId": { "type": "string" },
+        "senderId": { "type": "string" },
+        "senderName": { "type": "string" },
+        "senderRole": { "type": "string", "enum": ["OWNER", "PARTNER"] },
+        "messageType": { "type": "string", "enum": ["TEXT", "PHOTO", "AUDIO"] },
+        "textContent": { "type": "string" },
+        "mediaBase64": { "type": "string" },
+        "mediaLocalPath": { "type": "string" },
+        "audioDurationMs": { "type": "integer" },
+        "sentAtMs": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerAuthUid", "shopId", "senderId", "senderName", "senderRole", "messageType", "sentAtMs", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/app_config/admin_meta": {
+      "schema": { "$ref": "#/entities/AdminMeta" },
+      "description": "Global admin bootstrap flag."
+    },
+    "/app_config/subscription_settings": {
+      "schema": { "$ref": "#/entities/SubscriptionSettings" },
+      "description": "Global subscription fee, duration, and admin contact phone."
+    },
+    "/admins/{adminUid}": {
+      "schema": { "$ref": "#/entities/Admin" },
+      "description": "Platform administrator credential and profile document."
+    },
+    "/phone_registry/{phoneKey}": {
+      "schema": { "$ref": "#/entities/PhoneRegistry" },
+      "description": "Unique phone number registry preventing duplicate shop registrations."
+    },
+    "/shops/{shopId}": {
+      "schema": { "$ref": "#/entities/Shop" },
+      "description": "Shop profile and subscription status."
+    },
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/ShopUser" },
+      "description": "Shop owner login credentials."
+    },
+    "/subscriptions/{subscriptionId}": {
+      "schema": { "$ref": "#/entities/Subscription" },
+      "description": "Approved shop subscription periods."
+    },
+    "/subscription_requests/{requestId}": {
+      "schema": { "$ref": "#/entities/SubscriptionRequest" },
+      "description": "Pending and processed subscription approval requests."
+    },
+    "/audit_logs/{logId}": {
+      "schema": { "$ref": "#/entities/AuditLog" },
+      "description": "System audit trail."
+    },
+    "/shops/{shopId}/fruits/{fruitId}": {
+      "schema": { "$ref": "#/entities/Fruit" },
+      "description": "Shop-scoped bilingual fruit catalog."
+    },
+    "/shops/{shopId}/products/{productId}": {
+      "schema": { "$ref": "#/entities/Product" },
+      "description": "Shop-scoped fruit inventory."
+    },
+    "/shops/{shopId}/stock_movements/{movementId}": {
+      "schema": { "$ref": "#/entities/StockMovement" },
+      "description": "Shop-scoped stock movement history."
+    },
+    "/shops/{shopId}/purchases/{purchaseId}": {
+      "schema": { "$ref": "#/entities/Purchase" },
+      "description": "Shop-scoped fruit purchase records."
+    },
+    "/shops/{shopId}/sales/{saleId}": {
+      "schema": { "$ref": "#/entities/Sale" },
+      "description": "Shop-scoped sales transactions."
+    },
+    "/shops/{shopId}/sale_items/{saleItemId}": {
+      "schema": { "$ref": "#/entities/SaleItem" },
+      "description": "Shop-scoped sale line items."
+    },
+    "/shops/{shopId}/customers/{customerId}": {
+      "schema": { "$ref": "#/entities/Customer" },
+      "description": "Shop-scoped customers."
+    },
+    "/shops/{shopId}/customer_payments/{paymentId}": {
+      "schema": { "$ref": "#/entities/CustomerPayment" },
+      "description": "Shop-scoped customer due payments."
+    },
+    "/shops/{shopId}/expenses/{expenseId}": {
+      "schema": { "$ref": "#/entities/Expense" },
+      "description": "Shop-scoped daily expenses."
+    },
+    "/shops/{shopId}/expense_categories/{categoryId}": {
+      "schema": { "$ref": "#/entities/ExpenseCategory" },
+      "description": "Shop-scoped expense categories."
+    },
+    "/shops/{shopId}/invoices/{invoiceId}": {
+      "schema": { "$ref": "#/entities/Invoice" },
+      "description": "Shop-scoped generated invoices."
+    },
+    "/shops/{shopId}/shop_settings/{settingId}": {
+      "schema": { "$ref": "#/entities/ShopSettings" },
+      "description": "Shop-scoped branding and profile settings."
+    },
+    "/shops/{shopId}/partners/{partnerId}": {
+      "schema": { "$ref": "#/entities/ShopPartner" },
+      "description": "Shop-scoped partner accounts."
+    },
+    "/shops/{shopId}/chat_messages/{messageId}": {
+      "schema": { "$ref": "#/entities/ChatMessage" },
+      "description": "Shop-scoped group chat messages."
+    }
+  }
+}

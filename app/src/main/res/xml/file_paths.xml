@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<paths>
+    <files-path name="media" path="smartfruit_media/" />
+    <files-path name="invoices" path="invoices/" />
+    <files-path name="reports" path="reports/" />
+    <cache-path name="camera_cache" path="camera/" />
+</paths>
